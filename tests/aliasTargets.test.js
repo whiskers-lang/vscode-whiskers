@@ -58,7 +58,7 @@ test('does not rename an out-of-scope same-named variable', () => {
 });
 
 test('renames aliases with custom delimiters', () => {
-    const template = '{{=[[ ]]=}}[[#items:item]][[item.name]][[/items]]';
+    const template = '{{=[[ ]]=}}[[#items "label:inside" *values :item]][[item.name]][[/items]]';
     const target = findAliasRenameTarget(template, template.indexOf(':item') + 1);
 
     assert.equal(sourceText(template, target.declaration), 'item');

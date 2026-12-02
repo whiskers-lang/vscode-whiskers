@@ -5,6 +5,7 @@ export type TagKind =
 
 export interface AliasDecl {
     name: string;
+    sigilOffset: number;
     offset: number;   // document offset of the alias name text (after ':')
     length: number;
     depth: number;    // nesting depth at which this alias was declared
@@ -198,24 +199,23 @@ function classifyTag(
         const [name, j] = readWord(inner, i);
 
         const aliases: AliasDecl[] = [];
-        const afterName = inner.slice(j);
-        const aliasRe = /:([\w][\w./@-]*)/g;
-        let am: RegExpExecArray | null;
-        while ((am = aliasRe.exec(afterName)) !== null) {
-            aliases.push({
-                name: am[1],
-                offset: base + j + am.index + 1,
-                length: am[1].length,
-                depth,
-            });
+        const arguments_ = readArguments(inner.slice(j), base + j);
+        const aliasIndex = arguments_.findIndex(argument =>
+            argument.kind === 'invalid' && inner[argument.offset - base] === ':');
+        if (aliasIndex !== -1) {
+            const aliasStart = arguments_[aliasIndex].offset - base;
+            const match = /^:\s*([A-Za-z_][A-Za-z0-9_-]*)\s*$/.exec(inner.slice(aliasStart));
+            if (match) {
+                aliases.push({
+                    name: match[1],
+                    sigilOffset: base + aliasStart,
+                    offset: base + skipWs(inner, aliasStart + 1),
+                    length: match[1].length,
+                    depth,
+                });
+                arguments_.splice(aliasIndex);
+            }
         }
-
-        let argumentStart = skipWs(inner, j);
-        if (inner[argumentStart] === ':') {
-            [, argumentStart] = readWord(inner, argumentStart + 1);
-        }
-        argumentStart = skipWs(inner, argumentStart);
-        const arguments_ = readArguments(inner.slice(argumentStart), base + argumentStart);
         return {
             kind: 'section-open', sigil: first, name,
             sigilOffset: base + sigilI, sigilLength: 1,

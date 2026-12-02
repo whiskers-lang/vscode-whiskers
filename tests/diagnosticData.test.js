@@ -56,6 +56,23 @@ test('allows quoted punctuation and existing literal and dynamic arguments', () 
     }
 });
 
+test('requires aliases to follow all section arguments', () => {
+    for (const template of [
+        '{{#choose :selection "World"}}{{/choose}}',
+        '{{#choose 42 :selection *value}}{{/choose}}',
+        '{{#choose :first :second}}{{/choose}}',
+        '{{=[[ ]]=}}[[#choose :selection 42]][[/choose]]',
+    ]) {
+        const diagnostics = collectDiagnostics(template);
+        assert.ok(diagnostics.some(diagnostic =>
+            diagnostic.code === 'invalid-alias' &&
+            diagnostic.offset === template.indexOf(':')));
+    }
+    assert.deepEqual(collectDiagnostics(
+        '{{#choose "label:inside" 42 *value : selection }}{{selection}}{{/choose}}',
+    ), []);
+});
+
 test('reports an alias referenced outside its scope', () => {
     const template = '{{#items:item}}{{item.name}}{{/items}}{{item.name}}';
     const diagnostics = collectDiagnostics(template);
