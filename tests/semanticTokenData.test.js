@@ -205,7 +205,7 @@ test('automatic color scheme selects Ember for dark and Paper for light', () => 
 });
 
 test('classifies lambda arguments with custom delimiters', () => {
-    const template = '{{=[[ ]]=}}[[#wrap :aside aside "side panel" 2 *page.depth]]x[[/wrap]]';
+    const template = '{{=[[ ]]=}}[[#wrap aside "side panel" 2 *page.depth :aside]]x[[/wrap]]';
     const tokens = collectSemanticTokens(template).map(token => ({
         text: template.slice(token.offset, token.offset + token.length),
         type: token.type,
@@ -217,6 +217,30 @@ test('classifies lambda arguments with custom delimiters', () => {
     assert.ok(tokens.some(token => token.text === '2' && token.type === 'whiskersNumberArgument'));
     assert.ok(tokens.some(token => token.text === '*' && token.type === 'whiskersSigil'));
     assert.ok(tokens.some(token => token.text === 'page.depth' && token.type === 'whiskersVariable'));
+});
+
+test('highlights alias declaration colons as sigils without including whitespace', () => {
+    for (const template of [
+        '{{#items:item}}{{/items}}',
+        '{{#items : item }}{{/items}}',
+        '{{#choose "label:inside" *value : selection }}{{/choose}}',
+        '{{=[[ ]]=}}[[#choose "label:inside" *value : selection ]][[/choose]]',
+    ]) {
+        const tokens = collectSemanticTokens(template);
+        const colons = tokens.filter(token =>
+            template.slice(token.offset, token.offset + token.length) === ':');
+        assert.deepEqual(colons, [{
+            offset: template.lastIndexOf(':'),
+            length: 1,
+            type: 'whiskersSigil',
+            mods: 0,
+        }]);
+        const alias = tokens.find(token => token.type === 'whiskersAlias');
+        assert.equal(
+            template.slice(alias.offset, alias.offset + alias.length),
+            template.includes('selection') ? 'selection' : 'item',
+        );
+    }
 });
 
 test('classifies interpolation lambdas without disturbing section token types', () => {

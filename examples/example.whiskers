@@ -49,6 +49,7 @@
 	{{#wrap "aside" 2}}{{page.sidebar}}{{/wrap}}
 	{{#wrap aside *page.sidebar_depth}}{{page.sidebar}}{{/wrap}}
 	{{#wrap *page.sidebar_tag *page.sidebar_depth}}{{page.sidebar}}{{/wrap}}
+	{{#choose *page.sidebar :selection}}<aside>{{selection}}</aside>{{/choose}}
 
 	{{! Change delimiters, use unescaped output, then restore defaults }}
 	{{=<% %>=}}

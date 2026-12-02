@@ -79,7 +79,7 @@
     },
     "section-arguments": {
       "patterns": [
-        { "match": ":([\\w.][\\w./\\-]*)", "captures": { "1": { "name": "variable.parameter.mustache" } } },
+        { "match": "(:)\\s*([A-Za-z_][A-Za-z0-9_-]*)(?=\\s*\\}\\})", "captures": { "1": { "name": "keyword.control.mustache" }, "2": { "name": "variable.parameter.mustache" } } },
         { "name": "string.quoted.double.mustache", "match": "\"[^\"]*\"" },
         { "name": "string.quoted.single.mustache", "match": "'[^']*'" },
         { "name": "constant.numeric.mustache", "match": "\\d+(?:\\.\\d+)?" },

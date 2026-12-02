@@ -57,6 +57,7 @@ export function collectSemanticTokens(text: string): SemanticTokenData[] {
                 sectionType, depthMod(tag.depth));
             sectionTypes.push(sectionType);
             for (const alias of tag.aliases) {
+                push(pending, alias.sigilOffset, 1, 'whiskersSigil', 0);
                 push(pending, alias.offset, alias.length, 'whiskersAlias', modBit('declaration'));
             }
         } else if (tag.kind === 'section-close') {

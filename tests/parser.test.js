@@ -134,3 +134,29 @@ test('plain variables with trailing whitespace have no arguments', () => {
 function sourceSpan(template, offset, length) {
     return template.slice(offset, offset + length);
 }
+
+test('parses trailing aliases after arguments without treating quoted colons as declarations', () => {
+    for (const [prefix, open, close] of [
+        ['', '{{', '}}'],
+        ['{{=[[ ]]=}}', '[[', ']]'],
+    ]) {
+        const template = prefix + `${open}#choose "label:inside" 42 *user.name : selection ${close}` +
+            `${open}selection${close}${open}/choose${close}`;
+        const tags = parse(template);
+        const section = tags.find(tag => tag.kind === 'section-open');
+        assert.deepEqual(section.aliases.map(alias => ({
+            name: alias.name,
+            text: sourceSpan(template, alias.offset, alias.length),
+        })), [{ name: 'selection', text: 'selection' }]);
+        assert.deepEqual(section.arguments.map(argument => ({
+            kind: argument.kind,
+            text: sourceSpan(template, argument.offset, argument.length),
+        })), [
+            { kind: 'string', text: '"label:inside"' },
+            { kind: 'number', text: '42' },
+            { kind: 'dynamic', text: 'user.name' },
+        ]);
+        assert.equal(tags.find(tag => tag.name === 'selection').scopeAliases[0].name, 'selection');
+    }
+    assert.deepEqual(singleTag('{{#choose "label:inside"}}').aliases, []);
+});

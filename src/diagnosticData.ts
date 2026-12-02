@@ -8,6 +8,7 @@ export type DiagnosticCode =
     | 'malformed-delimiter-change'
     | 'duplicate-alias'
     | 'alias-out-of-scope'
+    | 'invalid-alias'
     | 'invalid-lambda-argument';
 
 export interface DiagnosticData {
@@ -32,9 +33,12 @@ export function collectDiagnostics(text: string): DiagnosticData[] {
     for (const tag of tags) {
         for (const argument of tag.arguments) {
             if (argument.kind !== 'invalid') continue;
+            const invalidAlias = tag.kind === 'section-open' && text[argument.offset] === ':';
             diagnostics.push({
-                code: 'invalid-lambda-argument',
-                message: `Unexpected "${text.slice(argument.offset, argument.offset + argument.length)}" in lambda arguments. Quote punctuation literals, for example ",".`,
+                code: invalidAlias ? 'invalid-alias' : 'invalid-lambda-argument',
+                message: invalidAlias
+                    ? 'A scope alias must be a single identifier after all arguments, immediately before the closing delimiter.'
+                    : `Unexpected "${text.slice(argument.offset, argument.offset + argument.length)}" in lambda arguments. Quote punctuation literals, for example ",".`,
                 offset: argument.offset,
                 length: argument.length,
                 severity: 'error',

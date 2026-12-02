@@ -35,7 +35,7 @@ test('match rules recognize default delimiters', () => {
 test('section openers share arguments and support every Whiskers sigil', () => {
     const defaultRule = grammar.repository['section-open'];
     for (const sigil of '#^*%?<~$') {
-        assert.match(`{{${sigil}value :alias 42}}`, new RegExp(defaultRule.begin));
+        assert.match(`{{${sigil}value 42 :alias}}`, new RegExp(defaultRule.begin));
     }
     assert.deepEqual(defaultRule.patterns, [{ include: '#section-arguments' }]);
     const argumentPatterns = grammar.repository['section-arguments'].patterns;
@@ -43,6 +43,17 @@ test('section openers share arguments and support every Whiskers sigil', () => {
     assert.equal(argumentPatterns[4].captures['1'].name, 'keyword.operator.mustache');
     assert.equal(argumentPatterns[4].captures['2'].name, 'variable.other.mustache');
     assert.equal(argumentPatterns[5].name, 'string.unquoted.mustache');
+});
+
+test('alias highlighting only recognizes a trailing declaration', () => {
+    const rule = grammar.repository['section-arguments'].patterns[0];
+    const aliasRule = new RegExp(rule.match);
+    const match = aliasRule.exec(': alias }}');
+    assert.equal(match[1], ':');
+    assert.equal(match[2], 'alias');
+    assert.equal(rule.captures['1'].name, 'keyword.control.mustache');
+    assert.equal(rule.captures['2'].name, 'variable.parameter.mustache');
+    assert.doesNotMatch(':alias 42}}', aliasRule);
 });
 
 test('ordinary sections use a data-key scope', () => {

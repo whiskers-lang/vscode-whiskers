@@ -26,6 +26,8 @@ The advanced samples expect ordinary nested objects and lists plus these
 callable values in the render context:
 
 - `timestamp` and `build_label`: interpolation lambdas.
+- `choose`: a value lambda returning its first argument. Its trailing
+  `:selection` alias names the returned scope, after all arguments.
 - `markdown`, `uppercase`, and `emphasis`: section lambdas whose returned
   templates are rendered again in the current context.
 - `truncate`: an argument-taking section lambda receiving a numeric limit,
